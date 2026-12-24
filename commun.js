@@ -36,6 +36,12 @@ let dossierPhotos = 'photos/'; // l'admin lit les photos directement dans le dé
 const image = p => p.photo || p.apercu
   ? `<img class="${p.detoure ? 'detoure' : 'pleine'}" src="${esc(p.apercu || dossierPhotos + p.photo)}" alt="${esc(p.nom)}">` : flacon(p);
 
+// Logo et nom de la boutique. Sans logo envoyé : un emblème dessiné, qui suit la couleur du jour.
+const marque = b => (b.logo || b.apercu
+  ? `<img class="logo ${esc(b.logoFond)}" src="${esc(b.apercu || dossierPhotos + b.logo)}" alt="${b.sansNom ? esc(b.nom) : ''}">`
+  : '<svg class="logo" viewBox="0 0 48 56" aria-hidden="true"><path fill="var(--fort)" d="M4 54V27C4 14 17 12 24 2c7 10 20 12 20 25v27Z"/><path fill="none" stroke="var(--voile)" stroke-width="1.5" d="M8.5 49.5V28C8.5 18 18 16 24 8.5 30 16 39.5 18 39.5 28v21.5Z"/><path fill="var(--voile)" d="M24 21c4.5 7 8 11 8 16a8 8 0 0 1-16 0c0-5 3.5-9 8-16Z"/></svg>')
+  + (b.sansNom && (b.logo || b.apercu) ? '' : `<span>${esc(b.nom)}</span>`);
+
 // Un parfum par jour, à tour de rôle : le même pour tous les visiteurs.
 const vitrine = liste => { const d = liste.filter(p => p.dispo), v = d.filter(p => p.vedette); return v.length ? v : d.length ? d : liste; };
 const jourNo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);

@@ -5,6 +5,7 @@ fetch('catalogue.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; r
 function demarrer(catalogue) {
 const { boutique, parfums } = catalogue;
 $$('[data-nom]').forEach(e => e.textContent = boutique.nom); document.title = boutique.nom;
+$('#marque').innerHTML = marque(boutique); if (boutique.logo) $('link[rel=icon]').href = dossierPhotos + boutique.logo;
 const wa = t => `https://wa.me/${boutique.whatsapp}?text=${encodeURIComponent(t)}`;
 const nomComplet = p => p.marque ? `${p.nom} (${p.marque})` : p.nom;
 const demande = p => wa(`Bonjour, je suis intéressé(e) par le parfum ${nomComplet(p)}. Est-il disponible, et à quel prix ?`);

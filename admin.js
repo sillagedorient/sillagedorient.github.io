@@ -23,8 +23,8 @@ async function publier(message, modifier, nouvelle) {
     modifier(apres); recaler(avant, apres);
     const arbre = [{ path: 'catalogue.json', mode: '100644', type: 'blob', content: JSON.stringify(apres, null, 2) + '\n' }];
     if (blob) arbre.push({ path: 'photos/' + nouvelle.nom, mode: '100644', type: 'blob', sha: blob.sha });
-    const gardees = new Set(apres.parfums.map(p => p.photo));
-    for (const p of avant.parfums) if (p.photo && !gardees.has(p.photo)) arbre.push({ path: 'photos/' + p.photo, mode: '100644', type: 'blob', sha: null });
+    const images = c => [...c.parfums.map(p => p.photo), c.boutique.logo].filter(Boolean), gardees = new Set(images(apres));
+    for (const f of images(avant)) if (!gardees.has(f)) arbre.push({ path: 'photos/' + f, mode: '100644', type: 'blob', sha: null });
     const base = await gh('GET', '/git/commits/' + tete);
     const t = await gh('POST', '/git/trees', { base_tree: base.tree.sha, tree: arbre });
     const c = await gh('POST', '/git/commits', { message, tree: t.sha, parents: [tete], author: { name: 'Boutique', email: 'boutique@localhost' } });
@@ -46,7 +46,7 @@ const envoi = (sel, f) => $(sel).addEventListener('submit', async e => {
 
 async function ouvrir() {
   branche = (await gh('GET', '')).default_branch; cat = await lireCatalogue(branche);
-  dossierPhotos = `https://raw.githubusercontent.com/${acces.depot}/${branche}/photos/`; ecran(true); afficher(); $('#b-nom').value = cat.boutique.nom; $('#b-wa').value = cat.boutique.whatsapp && '+' + cat.boutique.whatsapp; $('#b-ex').checked = cat.boutique.exemples; }
+  dossierPhotos = `https://raw.githubusercontent.com/${acces.depot}/${branche}/photos/`; ecran(true); afficher(); $('#b-nom').value = cat.boutique.nom; $('#b-wa').value = cat.boutique.whatsapp && '+' + cat.boutique.whatsapp; $('#b-ex').checked = cat.boutique.exemples; $('#b-avec').checked = !cat.boutique.sansNom; logo = null; apercuLogo(); }
 function afficher() {
   $('#semaine').innerHTML = cat.parfums.length ? '<b>Parfums du jour à venir</b><br>' + programme(cat).map(({ p, date }, i) => `${i ? esc(dateFr(date, { weekday: 'long' })) : 'aujourd’hui'} : ${esc(p.nom)}`).join(', ') : 'Aucun parfum pour le moment. Ajoutez le premier.';
   $('#rangs').innerHTML = cat.parfums.map(p => `<div class="rang"><div ${habit('vignette', p.couleur)}>${image(p)}</div><div><h3>${esc(p.nom)}</h3><span class="aide">${esc([p.marque, p.prix || 'prix sur WhatsApp', p.dispo ? 'en stock' : 'épuisé'].filter(Boolean).join(', '))}</span></div><div><button class="btn" data-mod="${esc(p.id)}">Modifier</button><button class="btn" data-sup="${esc(p.id)}">Supprimer</button></div></div>`).join('');
@@ -68,10 +68,14 @@ function editer(p) {
   apercu(); $('#fiche').showModal(); $('#fiche').scrollTop = 0;
 }
 
+async function charger(fichier) {
+  const url = URL.createObjectURL(fichier), im = new Image();
+  try { im.src = url; await im.decode(); return im; } catch { throw new Error('Image illisible. Essayez un fichier JPG ou PNG.'); } finally { URL.revokeObjectURL(url); }
+}
+const nommer = url => crypto.randomUUID() + '.' + /^data:image\/(\w+)/.exec(url)[1].replace('jpeg', 'jpg');
 // Réduit la photo, repère un fond blanc ou transparent, et trouve la couleur dominante.
 async function preparer(fichier) {
-  const url = URL.createObjectURL(fichier), im = new Image();
-  try { im.src = url; await im.decode(); } catch { throw new Error('Photo illisible. Essayez un fichier JPG ou PNG.'); } finally { URL.revokeObjectURL(url); }
+  const im = await charger(fichier);
   const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
   c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
@@ -103,7 +107,7 @@ envoi('#edition', async () => {
   const v = saisie(), id = fiche?.id || crypto.randomUUID();
   for (const k of TEXTES) v[k] = v[k].trim();
   if (!v.nom) throw new Error('Le nom du parfum est obligatoire.');
-  const nouvelle = photo?.url && { url: photo.url, nom: crypto.randomUUID() + '.' + /^data:image\/(\w+)/.exec(photo.url)[1].replace('jpeg', 'jpg') };
+  const nouvelle = photo?.url && { url: photo.url, nom: nommer(photo.url) };
   await publier((fiche ? 'Modifier ' : 'Ajouter ') + v.nom, c => {
     const i = c.parfums.findIndex(p => p.id === id), ancien = c.parfums[i];
     if (fiche && !ancien) throw new Error('Ce parfum a été supprimé entre-temps.');
@@ -121,10 +125,49 @@ $('#rangs').addEventListener('click', async e => {
   if (!confirm(`Supprimer ${p.nom} du site ?`)) return;
   try { e.target.disabled = true; await publier('Supprimer ' + p.nom, c => { c.parfums = c.parfums.filter(x => x.id !== p.id); }); info('Supprimé. ' + DELAI); } catch (x) { e.target.disabled = false; info(x.message); }
 });
+/* ----- logo ----- */
+let logo = null; // { url, fond } nouveau, { retirer } ou null
+function apercuLogo() {
+  const b = cat.boutique, a = logo ? !!logo.url : !!b.logo;
+  $('#b-marque').innerHTML = marque({ nom: $('#b-nom').value, sansNom: !$('#b-avec').checked, apercu: logo?.url, logo: logo ? '' : b.logo, logoFond: logo ? logo.fond : b.logoFond });
+  $('#b-logo-non').hidden = $('#b-avec').parentElement.hidden = !a;
+}
+// Réduit le logo, coupe les marges vides, et choisit un fond lisible s'il est transparent.
+async function preparerLogo(fichier) {
+  const im = await charger(fichier), l = im.naturalWidth || 600, h = im.naturalHeight || 600, k = Math.min(1, 800 / Math.max(l, h));
+  const c = document.createElement('canvas'), L = c.width = Math.max(1, Math.round(l * k)), H = c.height = Math.max(1, Math.round(h * k));
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, L, H);
+  const d = g.getImageData(0, 0, L, H).data, transparent = d[3] < 40;
+  let x0 = L, y0 = H, x1 = -1, y1 = -1, lum = 0, n = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) {
+    const i = (y * L + x) * 4;
+    if (transparent ? d[i + 3] < 40 : Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) < 40) continue;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    lum += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; n++;
+  }
+  if (!n) throw new Error('Ce logo est vide. Choisissez une autre image.');
+  const m = transparent ? 0 : Math.round(Math.max(x1 - x0, y1 - y0) * .06);
+  x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(L - 1, x1 + m); y1 = Math.min(H - 1, y1 + m);
+  const s = document.createElement('canvas'); s.width = x1 - x0 + 1; s.height = y1 - y0 + 1;
+  s.getContext('2d').drawImage(c, -x0, -y0);
+  return { url: s.toDataURL('image/webp', .92), fond: !transparent ? '' : lum / n > 170 ? 'sombre' : 'clair' };
+}
+$('#b-logo').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; const err = $('#boutique .erreur'); err.textContent = '';
+  try { logo = await preparerLogo(f); apercuLogo(); } catch (x) { err.textContent = x.message; }
+});
+$('#b-logo-non').addEventListener('click', () => { logo = { retirer: true }; apercuLogo(); });
+['#b-nom', '#b-avec'].forEach(s => $(s).addEventListener('input', apercuLogo));
+
 envoi('#boutique', async () => {
   const whatsapp = $('#b-wa').value.replace(/\D/g, '').replace(/^00/, '');
   if (whatsapp && !/^[1-9]\d{7,14}$/.test(whatsapp)) throw new Error('Numéro WhatsApp : commencez par l’indicatif du pays, par exemple +33 6 12 34 56 78.');
-  await publier('Modifier la boutique', c => { c.boutique = { nom: $('#b-nom').value.trim() || 'Ma boutique', whatsapp, exemples: $('#b-ex').checked }; });
+  const nouvelle = logo?.url && { url: logo.url, nom: nommer(logo.url) };
+  await publier('Modifier la boutique', c => { 
+    c.boutique = { ...c.boutique, nom: $('#b-nom').value.trim() || 'Ma boutique', whatsapp, exemples: $('#b-ex').checked, sansNom: !$('#b-avec').checked };
+    if (logo) { c.boutique.logo = nouvelle ? nouvelle.nom : ''; c.boutique.logoFond = logo.fond || ''; }
+  }, nouvelle);
+  logo = null; apercuLogo();
   info('Enregistré. ' + DELAI);
 });
 envoi('#entree', async f => {

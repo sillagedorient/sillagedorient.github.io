@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='12' y='2' width='8' height='8' rx='2' fill='%23754d2f'/%3E%3Crect x='5' y='11' width='22' height='19' rx='5' fill='%23d9945f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 0 56 56'%3E%3Cpath d='M4 54V27C4 14 17 12 24 2c7 10 20 12 20 25v27Z' fill='%23754d2f'/%3E%3Cpath d='M24 20c5 8 9 12 9 18a9 9 0 0 1-18 0c0-6 4-10 9-18Z' fill='%23f0c9a4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="admin">
@@ -16,7 +16,7 @@
 <div id="espace" class="bande" style="padding-top:0" hidden><div class="in">
 <nav><span class="marque">Espace admin</span><a href="./" target="_blank">Voir le site</a><button class="btn" id="sortir">Se déconnecter</button></nav>
 <section class="carte"><div class="ligne" style="flex-wrap:wrap;align-items:center"><h2>Parfums</h2><button class="btn plein" id="ajouter">Ajouter un parfum</button></div><div class="semaine" id="semaine"></div><div id="rangs"></div></section>
-<form class="carte" id="boutique"><h2>Boutique</h2><div class="champs"><label>Nom de la boutique<input id="b-nom" maxlength="60" required></label><label>Numéro WhatsApp<input id="b-wa" type="tel" placeholder="+33 6 12 34 56 78"><span class="aide">Avec l'indicatif du pays. C'est là qu'arrivent les commandes.</span></label><label class="coche large"><input id="b-ex" type="checkbox">Afficher la mention « catalogue d'exemple »</label></div><p class="erreur" role="alert"></p><p style="margin-top:14px"><button class="btn plein">Enregistrer</button></p></form>
+<form class="carte" id="boutique"><h2>Boutique</h2><div class="champs"><label>Nom de la boutique<input id="b-nom" maxlength="60" required></label><label>Numéro WhatsApp<input id="b-wa" type="tel" placeholder="+33 6 12 34 56 78"><span class="aide">Avec l'indicatif du pays. C'est là qu'arrivent les commandes.</span></label><div class="large logo-choix"><b>Logo</b><div class="marque" id="b-marque"></div><div class="actes"><label class="btn plein" for="b-logo">Choisir un logo</label><input id="b-logo" type="file" accept="image/*"><button type="button" class="btn" id="b-logo-non">Revenir au logo d'origine</button></div><label class="coche"><input id="b-avec" type="checkbox">Afficher le nom à côté du logo</label><span class="aide">Décochez si le nom est déjà écrit dans votre logo. Pensez à enregistrer.</span></div><label class="coche large"><input id="b-ex" type="checkbox">Afficher la mention « catalogue d'exemple »</label></div><p class="erreur" role="alert"></p><p style="margin-top:14px"><button class="btn plein">Enregistrer</button></p></form>
 </div></div>
 
 <dialog id="fiche" class="t" aria-labelledby="f-titre"><form id="edition">
