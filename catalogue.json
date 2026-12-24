@@ -2,7 +2,10 @@
   "boutique": {
     "nom": "Sillage d'Orient",
     "whatsapp": "",
-    "exemples": true
+    "exemples": true,
+    "sansNom": false,
+    "logo": "",
+    "logoFond": ""
   },
   "parfums": [
     {
