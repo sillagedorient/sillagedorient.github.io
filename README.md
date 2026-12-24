@@ -23,3 +23,7 @@ Ne jamais écrire cette clé dans un fichier du dépôt. En cas de doute, la sup
 ## Essayer sur son ordinateur
 
 `python -m http.server 3000`, puis http://localhost:3000
+
+## Modifier le code
+
+Après un changement dans un fichier `.js` ou `.css`, augmenter le numéro `?v=` dans `index.html` et `admin.html`. Sans cela, les navigateurs peuvent mélanger ancienne et nouvelle version.
