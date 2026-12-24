@@ -7,7 +7,6 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
-body,.hero,.arche,.btn,.panneau,footer{transition:background-color .9s}
 h1,h2,h3,.marque{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
 h2{font-size:clamp(32px,4vw,44px)}h3{font-size:25px}p{margin:0}a{color:inherit}
 .in{max-width:1200px;margin:auto}.bande{padding:clamp(44px,6vw,88px) max(5vw,18px)}

@@ -1,6 +1,6 @@
 fetch('catalogue.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(demarrer, () => {
   $('#jour').innerHTML = '<div><h1>Le catalogue ne s’affiche pas</h1><p class="resume">Vérifiez votre connexion, puis rechargez la page.</p></div>';
-});
+}).finally(() => document.documentElement.classList.add('pret'));
 
 function demarrer(catalogue) {
 const { boutique, parfums } = catalogue;
