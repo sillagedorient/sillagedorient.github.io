@@ -36,6 +36,9 @@ function panier() {
 }
 $('#liste').addEventListener('click', e => { const b = e.target.closest('.plus'); if (!b) return; const id = b.dataset.id; choisis.has(id) ? choisis.delete(id) : choisis.add(id); etat(b); panier(); });
 $('#vider').addEventListener('click', () => { choisis.clear(); $$('.plus').forEach(etat); panier(); });
+const utiles = categories(catalogue).filter(c => parfums.some(p => p.style === c.id)); // pas de bouton pour une catégorie vide
+$('#filtres').innerHTML = [{ id: '', nom: 'Tous' }, ...utiles].map(c => `<button class="btn" data-f="${esc(c.id)}" aria-pressed="${!c.id}">${esc(c.nom)}</button>`).join('');
+$('#filtres').hidden = !utiles.length;
 $$('[data-f]').forEach(b => b.addEventListener('click', () => { filtre = b.dataset.f; $$('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); dessiner(); }));
 $('#ecrire').href = wa('Bonjour, je vous écris depuis votre site de parfums.');
 $('#numero').textContent = boutique.whatsapp ? '+' + boutique.whatsapp : '';

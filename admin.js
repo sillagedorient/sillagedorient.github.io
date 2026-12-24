@@ -49,6 +49,7 @@ async function ouvrir() {
   dossierPhotos = `https://raw.githubusercontent.com/${acces.depot}/${branche}/photos/`; ecran(true); afficher(); $('#b-nom').value = cat.boutique.nom; $('#b-wa').value = cat.boutique.whatsapp && '+' + cat.boutique.whatsapp; $('#b-ex').checked = cat.boutique.exemples; $('#b-avec').checked = !cat.boutique.sansNom; logo = null; apercuLogo(); }
 function afficher() {
   $('#semaine').innerHTML = cat.parfums.length ? '<b>Parfums du jour à venir</b><br>' + programme(cat).map(({ p, date }, i) => `${i ? esc(dateFr(date, { weekday: 'long' })) : 'aujourd’hui'} : ${esc(p.nom)}`).join(', ') : 'Aucun parfum pour le moment. Ajoutez le premier.';
+  $('#cats').innerHTML = categories(cat).map(c => { const n = cat.parfums.filter(p => p.style === c.id).length; return `<div class="rang cat"><div><h3>${esc(c.nom)}</h3><span class="aide">${n ? n + (n > 1 ? ' parfums' : ' parfum') : 'aucun parfum'}</span></div><div><button type="button" class="btn" data-ren="${esc(c.id)}">Renommer</button><button type="button" class="btn" data-ote="${esc(c.id)}">Supprimer</button></div></div>`; }).join('');
   $('#rangs').innerHTML = cat.parfums.map(p => `<div class="rang"><div ${habit('vignette', p.couleur)}>${image(p)}</div><div><h3>${esc(p.nom)}</h3><span class="aide">${esc([p.marque, p.prix || 'prix sur WhatsApp', p.dispo ? 'en stock' : 'épuisé'].filter(Boolean).join(', '))}</span></div><div><button class="btn" data-mod="${esc(p.id)}">Modifier</button><button class="btn" data-sup="${esc(p.id)}">Supprimer</button></div></div>`).join('');
 }
 
@@ -62,7 +63,9 @@ function apercu() {
 }
 function editer(p) {
   fiche = p; photo = null; $('#edition').reset(); $('#edition .erreur').textContent = '';
-  const v = p || { style: 'oriental', couleur: '#c98755', flacon: 'carre', dispo: true, vedette: true };
+  const cs = categories(cat);
+  $('#f-style').innerHTML = [...cs, { id: '', nom: 'Sans catégorie' }].map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('');
+  const v = p || { style: cs[0]?.id, couleur: '#c98755', flacon: 'carre', dispo: true, vedette: true };
   TEXTES.forEach(k => $('#f-' + k).value = v[k] || ''); COCHES.forEach(k => $('#f-' + k).checked = !!v[k]);
   $('#f-titre').textContent = p ? 'Modifier ' + p.nom : 'Nouveau parfum';
   apercu(); $('#fiche').showModal(); $('#fiche').scrollTop = 0;
@@ -125,6 +128,33 @@ $('#rangs').addEventListener('click', async e => {
   if (!confirm(`Supprimer ${p.nom} du site ?`)) return;
   try { e.target.disabled = true; await publier('Supprimer ' + p.nom, c => { c.parfums = c.parfums.filter(x => x.id !== p.id); }); info('Supprimé. ' + DELAI); } catch (x) { e.target.disabled = false; info(x.message); }
 });
+/* ----- catégories ----- */
+function nomLibre(c, nom, id) {
+  if (!nom) throw new Error('Donnez un nom à la catégorie.');
+  if (categories(c).some(x => x.id !== id && x.nom.toLowerCase() === nom.toLowerCase())) throw new Error('Cette catégorie existe déjà.');
+}
+envoi('#categories', async () => {
+  const nom = $('#c-nom').value.trim(), id = crypto.randomUUID();
+  await publier('Ajouter la catégorie ' + nom, c => { nomLibre(c, nom); c.categories = [...categories(c), { id, nom }]; });
+  $('#c-nom').value = ''; info('Catégorie ajoutée. Choisissez-la dans la fiche d’un parfum.');
+});
+$('#cats').addEventListener('click', async e => {
+  const { ren, ote } = e.target.dataset, k = categories(cat).find(c => c.id === (ren || ote)); if (!k) return;
+  const err = $('#categories .erreur'); err.textContent = '';
+  const nom = ren && prompt('Nouveau nom de la catégorie', k.nom)?.trim().slice(0, 40);
+  if (ren && (nom === undefined || nom === k.nom)) return;
+  const n = cat.parfums.filter(p => p.style === k.id).length;
+  if (ote && !confirm(`Supprimer la catégorie « ${k.nom} » ?` + (n ? ` Les parfums concernés (${n}) restent sur le site, sans catégorie.` : ''))) return;
+  e.target.disabled = true;
+  try {
+    await publier((ren ? 'Renommer' : 'Supprimer') + ' la catégorie ' + k.nom, c => {
+      if (ren) { nomLibre(c, nom, k.id); c.categories = categories(c).map(x => x.id === k.id ? { ...x, nom } : x); }
+      else { c.categories = categories(c).filter(x => x.id !== k.id); for (const p of c.parfums) if (p.style === k.id) p.style = ''; }
+    });
+    info('Enregistré. ' + DELAI);
+  } catch (x) { err.textContent = x.message; e.target.disabled = false; }
+});
+
 /* ----- logo ----- */
 let logo = null; // { url, fond } nouveau, { retirer } ou null
 function apercuLogo() {
