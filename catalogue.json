@@ -17,13 +17,13 @@
       "tete": "Cannelle, fleur d'oranger, cardamome, bergamote",
       "coeur": "Vanille bourbon, élémi",
       "fond": "Praline, ambroxan, musc, bois de gaïac",
-      "prix": "",
-      "couleur": "#c98755",
+      "prix": "25000f",
+      "couleur": "#994a23",
       "flacon": "carre",
-      "photo": "",
-      "detoure": false,
+      "dispo": true,
       "vedette": true,
-      "dispo": true
+      "detoure": true,
+      "photo": "8e011621-a337-455f-ba88-a942669aacea.jpg"
     },
     {
       "id": "p2",
