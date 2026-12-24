@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'">
+<title>Espace admin</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='12' y='2' width='8' height='8' rx='2' fill='%23754d2f'/%3E%3Crect x='5' y='11' width='22' height='19' rx='5' fill='%23d9945f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="admin">
+<form id="entree" class="carte" hidden><h2>Espace admin</h2><label>Dépôt GitHub<input id="e-depot" placeholder="compte/nom-du-depot" pattern="[\w.\-]+/[\w.\-]+" autocapitalize="none" spellcheck="false" required></label><label>Clé d'accès GitHub<input id="e-cle" type="password" autocomplete="current-password" required><span class="aide">Une clé limitée à ce dépôt. Ne la partagez avec personne.</span></label><label class="coche"><input id="e-rester" type="checkbox">Rester connecté sur cet appareil</label><p class="erreur" role="alert"></p><button class="btn plein">Se connecter</button></form>
+
+<div id="espace" class="bande" style="padding-top:0" hidden><div class="in">
+<nav><span class="marque">Espace admin</span><a href="./" target="_blank">Voir le site</a><button class="btn" id="sortir">Se déconnecter</button></nav>
+<section class="carte"><div class="ligne" style="flex-wrap:wrap;align-items:center"><h2>Parfums</h2><button class="btn plein" id="ajouter">Ajouter un parfum</button></div><div class="semaine" id="semaine"></div><div id="rangs"></div></section>
+<form class="carte" id="boutique"><h2>Boutique</h2><div class="champs"><label>Nom de la boutique<input id="b-nom" maxlength="60" required></label><label>Numéro WhatsApp<input id="b-wa" type="tel" placeholder="+33 6 12 34 56 78"><span class="aide">Avec l'indicatif du pays. C'est là qu'arrivent les commandes.</span></label><label class="coche large"><input id="b-ex" type="checkbox">Afficher la mention « catalogue d'exemple »</label></div><p class="erreur" role="alert"></p><p style="margin-top:14px"><button class="btn plein">Enregistrer</button></p></form>
+</div></div>
+
+<dialog id="fiche" class="t" aria-labelledby="f-titre"><form id="edition">
+<h2 id="f-titre" style="margin-bottom:20px"></h2>
+<div class="edition"><div class="cote"><div class="arche" id="f-vue"></div>
+<label class="btn plein" style="display:flex;font-size:16px" for="f-photo">Choisir une photo</label><input id="f-photo" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
+<button type="button" class="btn" id="f-retirer">Retirer la photo</button>
+<label class="coche" id="f-det-l"><input id="f-detoure" type="checkbox">Fond blanc : le fondre dans la couleur</label>
+<label>Couleur du parfum<input id="f-couleur" type="color"><span class="aide">Trouvée d'après la photo. Le site prend cette couleur le jour où le parfum est à l'honneur.</span></label></div>
+<div class="champs"><label>Nom<input id="f-nom" maxlength="80" required></label><label>Marque<input id="f-marque" maxlength="80"></label><label>Catégorie<select id="f-style"><option value="oriental">Parfum oriental</option><option value="francais">Marque française</option></select></label><label>Prix<input id="f-prix" maxlength="40" placeholder="Vide : prix sur WhatsApp"></label><label class="large">Description courte<textarea id="f-resume" rows="2" maxlength="240"></textarea></label><label class="large">Notes de tête<input id="f-tete" maxlength="200" placeholder="Rose, safran"></label><label class="large">Notes de cœur<input id="f-coeur" maxlength="200"></label><label class="large">Notes de fond<input id="f-fond" maxlength="200"></label><label id="f-fl-l">Flacon dessiné<select id="f-flacon"><option value="carre">Carré</option><option value="rond">Rond</option><option value="haut">Haut</option><option value="facette">À facettes</option></select><span class="aide">Affiché tant qu'il n'y a pas de photo.</span></label><div><label class="coche"><input id="f-dispo" type="checkbox">En stock</label><label class="coche"><input id="f-vedette" type="checkbox">Peut être parfum du jour</label></div></div></div>
+<p class="erreur" role="alert" style="margin-top:14px"></p>
+<div class="actes" style="justify-content:end"><button type="button" class="btn" id="f-annuler">Annuler</button><button class="btn plein" id="f-ok">Enregistrer</button></div>
+</form></dialog>
+<div id="info" role="status" hidden></div>
+<script src="commun.js"></script><script src="admin.js"></script>
+</body>
+</html>

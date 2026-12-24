@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; base-uri 'none'; form-action 'self'">
+<title>Sillage d'Orient</title>
+<meta name="description" content="Parfums orientaux et marques françaises. Un parfum à découvrir chaque jour, commande par WhatsApp.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='12' y='2' width='8' height='8' rx='2' fill='%23754d2f'/%3E%3Crect x='5' y='11' width='22' height='19' rx='5' fill='%23d9945f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+<svg class="vagues" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path opacity=".45" d="M0 120C220 20 420 60 640 130S1040 190 1200 60V300H0Z"/><path opacity=".6" d="M0 210C260 110 460 250 700 200S1060 110 1200 170V300H0Z"/></svg>
+<div class="in">
+<nav aria-label="Navigation"><span class="marque" data-nom>Sillage d'Orient</span><a href="#parfums">Parfums</a><a href="#commander">Commander</a><a href="#contact">Contact</a></nav>
+<div id="jour" class="jour"></div>
+</div></header>
+<main>
+<section class="bande" id="parfums"><div class="in">
+<h2>Tous les parfums</h2>
+<p class="note" id="exemples" hidden>Catalogue d'exemple, à remplacer par les parfums réellement disponibles.</p>
+<div class="filtres" role="group" aria-label="Filtrer les parfums"><button class="btn" data-f="" aria-pressed="true">Tous</button><button class="btn" data-f="oriental" aria-pressed="false">Parfums orientaux</button><button class="btn" data-f="francais" aria-pressed="false">Marques françaises</button></div>
+<div id="liste"></div>
+</div></section>
+<section class="bande blanc" id="commander"><div class="in">
+<h2>Commander en trois étapes</h2>
+<ol class="trois"><li><h3>Choisissez</h3><p>Ajoutez à votre sélection les parfums qui vous tentent, un seul ou plusieurs.</p></li><li><h3>Envoyez</h3><p>WhatsApp s'ouvre avec votre message déjà rédigé. Il ne reste qu'à l'envoyer.</p></li><li><h3>Convenez du reste</h3><p>Prix, disponibilité, remise et paiement se règlent directement dans la conversation.</p></li></ol>
+</div></section>
+<section class="bande"><div class="in">
+<h2>Bien porter un parfum oriental</h2>
+<div class="trois"><div><h3>Peu à la fois</h3><p>L'oud, l'ambre et les épices sont puissants. Commencez par deux pulvérisations.</p></div><div><h3>Sur peau hydratée</h3><p>Une crème sans odeur, puis le parfum au cou et aux poignets, sans frotter.</p></div><div><h3>Laissez-le évoluer</h3><p>Les notes de tête s'effacent vite. Attendez une demi-heure avant de juger.</p></div></div>
+</div></section>
+<section class="bande" id="contact" style="padding-top:0"><div class="in panneau">
+<h2>Une question, un parfum introuvable&nbsp;?</h2>
+<p>Dites ce que vous aimez ou le nom du parfum que vous cherchez.</p>
+<a class="btn plein" id="ecrire" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+<p id="numero" style="margin-bottom:0"></p>
+</div></section>
+</main>
+<footer><div class="in"><span data-nom>Sillage d'Orient</span><span>Les marques citées appartiennent à leurs propriétaires respectifs.</span></div></footer>
+<div id="panier" role="region" aria-label="Ma sélection" hidden><span id="compte" aria-live="polite"></span><a class="btn plein" id="envoyer" target="_blank" rel="noopener">Envoyer</a><button id="vider">Vider</button></div>
+<script src="commun.js"></script><script src="site.js"></script>
+</body>
+</html>
